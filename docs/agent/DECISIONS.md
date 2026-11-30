@@ -81,7 +81,7 @@ Changed in 9.1.0 (was "Claude leads planning, Codex challenges", CHANGELOG 0.3.1
 
 ## D19. Spawned agents are isolated from user config — [Implemented]
 
-`looper-agent.js:launch_agent`: Codex `--ignore-user-config --ignore-rules --disable hooks/plugins/apps --ephemeral`; Claude `--safe-mode --restricted --setting-sources '' --strict-mcp-config`; Copilot allow-listed env and private `COPILOT_HOME` (`copilot_environment`). Git calls disable hooks via `core.hooksPath` (`looper-integration.js:git`). Docs note these are not OS containment.
+`looper-agent.js:launch_agent`: Codex `--ignore-user-config --ignore-rules --disable hooks/plugins/apps --ephemeral`; Claude `--safe-mode --restricted --setting-sources '' --strict-mcp-config`; Copilot allow-listed env and private `COPILOT_HOME` (`copilot_environment`); since 9.1.14 the allow-list includes standard HTTP(S)/bypass proxy variables, and those whose values contain `@` are added to `--secret-env-vars` so credential-bearing proxies stay out of shell tool environments while credential-free ones remain usable (`references/copilot.md#standalone-cli`, CHANGELOG 9.1.14). Git calls disable hooks via `core.hooksPath` (`looper-integration.js:git`). Docs note these are not OS containment.
 
 ## D20. Repository is a release mirror of a private source repo — [Inferred]
 

@@ -115,7 +115,7 @@ Trigger: host (or owner in a terminal) runs `agf looper run <run-root> [--cleanu
 0. If `queue.cleanup` exists, `looper-cleanup.js:assert_completed` + matching completed cleanup → return 0 without settings, claims or workers.
 1. `load(root)` → `validate`: rejects legacy fields, requires schema 2, physical Git-root `repo`, valid `target_branch`, full `base_commit`, authorization booleans, registered checks, `group-NNN.md` files with exactly one `## <task>` heading per task, safe `allowed_paths` (not `.git`/`.wts`/`.aglite-records`), `depends_on` only to earlier groups, no unregistered group files.
 2. `request_text`: request file must be regular, UTF-8, sha256 = `request_sha256`.
-3. `read_settings(q.repo)`: walks repo for `ag.json` (skips `.git`, `node_modules`, `.aglite-records`, nested checkouts), exactly one canonical config, schema = bundled template `current_schema` (14 since 9.1.12) or absent, no legacy key (`feature-common.js:legacySetting`, 9.1.13), `switches.saving-mode` and `switches.save-evidence` (required since 9.1.12; optional in 9.1.11) exactly `on|off` — a missing key throws "missing: migrate via the owner-facing host", `looper-limits`. Returns sha256 digest.
+3. `read_settings(q.repo)`: walks repo for `ag.json` (skips `.git`, `node_modules`, `.aglite-records`, nested checkouts), exactly one canonical config, schema = bundled template `current_schema` (14 since 9.1.12) or absent, no legacy key (`feature-common.js:legacySetting`, 9.1.13), `switches.saving-mode` and `switches.save-evidence` (required since 9.1.12; optional in 9.1.11) exactly `on|off` — a missing key throws "missing: migrate via the owner-facing host", `looper-limits` (`max-workers`, `max-repairs`, and since 9.1.14 `worker-timeout-minutes` integer 1–1440, default 20 → `worker_timeout_ms`). Returns sha256 digest.
 4. If any group needs a new task attempt, `select(settings, 'task')` validates routes before any claim/worktree (latest selectors are not resolved here; that happens at dispatch, 6c).
 5. Claims: `.queue.owner` and `<git-common-dir>/aglite-target-<sha>.owner` via `acquire` (takeover only if old claim process and recorded children are proved stopped).
 6. Reconcile: landed-but-unrecorded integration (`phase: landing` and `looper-integration.js:landing_applied` — result is an ancestor of the target, otherwise a saved reflog-coverage digest must prove it was never applied) → `finished_merge`; `adopt_target(q, save, 'startup')` records compatible forward movement, failure → `lane_error`; re-prove done tasks/groups; resume pending ordinary-review handoffs; check notebooks of in-progress groups.
@@ -139,7 +139,8 @@ looper-integration.js:prepare_group   create .wts/aglite-<run>-<group> on branch
                                        save attempt {id, selection, expected_head, previous_round}
                                        (renewed attempt after a failed/host-retried one reuses the saved selection)
    ├─ native: write attempts/<id>/assignment.md, add handoff, return null until inbox/<id>.json exists
-   └─ cli:    looper-agent.js:launch_agent → execute (20 min timeout) → parse result
+   └─ cli:    looper-agent.js:launch_agent → execute (timeout_ms = settings.worker_timeout_ms,
+              default 20 min, recorded in launch.json; 9.1.14) → parse result
               (failures after attempt-dir creation save attempts/<id>/failure.json)
               while running, serve_review polls .aglite-records/ordinary-review/<id>/request.json:
               hash-bound request → invoke('review') fresh read-only sibling → result back to task

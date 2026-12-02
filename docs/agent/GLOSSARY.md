@@ -47,7 +47,7 @@ Paths are relative to `skills/agentflow/`.
 ## Commands and modes
 
 - **godev / gdd / devlog** — activate/resume.
-- **fast-lane** — one task executed directly by the host, skipping advisors, delegation, separate review, new design/tracker, routine RUN/WIP.
+- **fast-lane** — one task executed directly by the host, skipping advisors, ordinary delegation, separate review, new design/tracker and routine RUN/WIP. Host-led visual/media production follows `references/work.md#visual-implementation` unless an explicit executor choice applies.
 - **skip-review** — one task with host review only.
 - **go-hunt** — `go-hunt [topic]`: requirements interview through the host using `references/advisors/requirements.md`; replaced `grill-me` in 9.1.11 (the old word no longer triggers).
 - **Interview handoff** — where `go-hunt` findings persist: one evolving DRAFT `design.md` for feature discovery, or an existing requirements contract / `probe-report.md` for requirements-only discovery (`references/advisors/requirements.md#interview-handoff`, 9.1.11).
@@ -67,7 +67,7 @@ Paths are relative to `skills/agentflow/`.
 - **Machine-facing vs user-facing text** — since 9.1.12 agent directives, worker assignments and looper prompts are written in English; `use-lang` governs only user-facing text (`references/configuration.md#discovery-and-validation`, `references/writing.md`).
 - **Human handoff** — owner-facing output of deep review; since 9.1.11 only blockers, decision-affecting uncertainty, sensitive actions needing human attention and actual approval requests, with routine risk/route accounting kept in enabled evidence; not an approval (`references/deep-review.md#human-handoff`).
 - **design-sync** — `design-sync [scope]`: read-only design-system/catalog/Figma/code inventory whose proposals are applied only item by item after owner approval in a devlog question; also offered at closeout when a task exposed a shared-design discrepancy (`references/design-sync.md`, 9.1.13).
-- **slide-guides** — opt-in defaults for slide outlines and decks: canonical report, projection style, interactive HTML controls, inline review annotations, rehearsal (`references/slide-guides.md`, 9.1.13).
+- **slide-guides** — explicit command for the full slide guide. Slide authoring and revision automatically use its canonical outline format. Interactive HTML decks also use its player, offline review and rehearsal sections (`references/slide-guides.md`).
 - **append-rounds / append-tasks** — stage a later batch.
 - **show-diff** — present a verified diff with reasons.
 - **plan-order / review-order** — route selection for planning and result review: `3ways|external|native|host` and `external|native|host`.

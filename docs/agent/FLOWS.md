@@ -1,6 +1,6 @@
 # Runtime flows
 
-Flows 1–4c are executed by the host following prompts (no code, no automated tests). Flows 5–11 are implemented in `skills/agentflow/scripts/` and covered by `looper*.test.js` / `feature*.test.js` / `init.test.js`. Paths are relative to `skills/agentflow/`.
+Flows 1–4d are executed by the host following prompts (no code, no automated tests). Flows 5–11 are implemented in `skills/agentflow/scripts/` and covered by `looper*.test.js` / `feature*.test.js` / `init.test.js`. Paths are relative to `skills/agentflow/`.
 
 ---
 
@@ -46,6 +46,8 @@ resolve notebook path
 → chat: "→ Updated: A-NNN | <notebook>" receipt (inline-reply off)
 ```
 
+At routine checkpoints, compare remaining outcomes with the original inputs and accepted decisions, then continue authorized work. A local blocker pauses only dependent work. When an owner stop/checkpoint, missing access or authority, or exhausted host budget requires a pause, record remaining outcomes, reason and next safe action. Apply `references/planning.md#definition-of-done` across rounds, including required verification, delivery and settled operations.
+
 Question closeout (9.1.11; before that, awaiting an answer kept the round and claim open): finish independent authorized work → save pending scope/gate, question links and resume action in Current/tracker → Reply + next Ask + STATUS → settle workers → release own claim. On the next answer or activation: claim the receiving Ask → recover pending questions through Current/tracker → read each original `- ans:` field plus later resolutions → record the resolution in this round → resume only answered authorized work; if still waiting, close and release again. A `gate-tracker` approval pause uses the same path, with task/delivery still awaiting approval (`planning.md#planning-modes-and-gates`). Empty fields, defaults, silence and bare activation approve nothing. Failure paths: foreign/malformed claim blocks immediately; late conflict retries 60/120/180 s; blocked delivery saves recovery in Current/tracker and still releases the claim when processes are settled.
 
 ## 3. Feature worktree lifecycle
@@ -62,7 +64,7 @@ Trigger: `new-feature <name>`, `merge-feature <name> [and cleanup]`, `drop-featu
 
 Trigger: message starting with `append-rounds <work>` / `append-tasks <work>`. Source: `references/batches.md`.
 
-Stage in `Pending batches` (Current-linked) → finish active round incl. delivery → re-verify identity/routing → capture oldest entry into the empty trailing Ask → execute (prefer fresh native worker) → Reply → next.
+Stage in `Pending batches` (Current-linked) → finish active round incl. delivery → re-verify identity/routing → capture oldest entry into the empty trailing Ask → execute (visual/media production uses `work.md#visual-implementation`; other separable work prefers a fresh native worker subject to task mode and executor choice) → Reply → next.
 
 ## 4b. `spec-out` staged specification (9.1.11)
 
@@ -98,6 +100,12 @@ resolve scope (unambiguous affected component/token/icon, else ask)
 ```
 
 ---
+
+## 4d. Slide outline to offline HTML review (9.1.15)
+
+Preserve owner input (`foo.in.md`) → create or revise the canonical outline (`foo.out.md`) with unique slide IDs, projected copy, speaker notes, visual direction and applicable interactions → deliver the outline if that is the requested scope. Preserve established filenames on revision.
+
+For a requested HTML deck, validate the outline blocks → hand the outline and format to the visual author (`references/work.md#visual-implementation`) → render `foo.slide.html` → compare IDs, order, titles, copy and interactions → open from disk and exercise navigation, disclosures, notes, annotation editing/persistence and JSON export. Reconcile exported comments with the reviewed deck and outline, apply accepted corrections and rebuild. Produce a separate audience playback edition only on explicit request. Source: `references/slide-guides.md`.
 
 ## 5. `agf looper status`
 

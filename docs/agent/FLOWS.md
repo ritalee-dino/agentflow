@@ -31,11 +31,13 @@ resolve notebook path
 → capture unrecorded owner messages with "+ " prefix                step 4
 → read project rules, sys-invariants                                step 5
 → planning criteria / gates                                         planning.md
+   state-dependent change → derive allowed transitions, even without a design (verification.md#state-and-ordering)
 → execute (work.md), optional delegation/review (review.md)
    new owner questions → devlog "## Open questions" before Reply   delivery.md#questions-during-work
    yielding for answers → question closeout (below)
 → checks/repairs chosen and bounded by adaptive verification      verification.md (9.1.12)
 → result review → risk triage low|mid|high                         review.md#risk-triage
+   state-dependent review → reconstruct actual transitions and compare with permitted transitions in both directions
    implementation-result review answers state level + short reason (9.1.12)
    mid/high (or explicit deep-review) → fresh-context deep inspection → human handoff   deep-review.md
 → repeat inline-comment intake; answer each note with its source or carry it with a blocker (9.1.13)
@@ -45,6 +47,8 @@ resolve notebook path
 → settle workers, release own claim                                 session.md#notebook-ownership
 → chat: "→ Updated: A-NNN | <notebook>" receipt (inline-reply off)
 ```
+
+For a headless site block during a web journey, inspect the result and stop the task-owned session. If authorized and permitted by the site, retry once in local headed Chrome. Use a small window, prefer an external display, and promptly minimize and verify the owned window for an unattended retry. Starting at `about:blank` and navigating counts as the retry. Verify expected page content before claiming success (`references/browser-testing.md#headed-retry`).
 
 At routine checkpoints, compare remaining outcomes with the original inputs and accepted decisions, then continue authorized work. A local blocker pauses only dependent work. When an owner stop/checkpoint, missing access or authority, or exhausted host budget requires a pause, record remaining outcomes, reason and next safe action. Apply `references/planning.md#definition-of-done` across rounds, including required verification, delivery and settled operations.
 

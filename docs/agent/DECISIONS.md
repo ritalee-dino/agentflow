@@ -169,6 +169,10 @@ CHANGELOG 9.1.13 ("Resolve opt-in `latest` model selectors at dispatch against t
 
 CHANGELOG 9.1.13 ("approval-based `design-sync`"); `references/design-sync.md`, `SKILL.md#load-only-the-applicable-procedure` ("Obtain item-by-item owner approval before synchronization"), `delivery.md#notebook-and-delivery`. The inventory is read-only; a command, closeout offer, default, silence or approval of another item grants no sync authority, and each destination still needs its own write/publication authority. Closeout offers are optional follow-ups that never gate the completed task. Rationale beyond the CHANGELOG is not stated; an effect (inferred) is that shared design assets with many consumers change only by explicit decision.
 
+## D41. The destination revision governs protected-branch approval — [Documented] + [Implemented]
+
+`references/planning.md#protected-branch-approval` binds approval to the checked candidate, action and pre-change target so a candidate or working-tree edit cannot weaken its own gate. The host handles risk and approval. Terminal writers share `looper-state.js:require_host_for_protected_ref` and defer on a matching enabled ref. Other writers to a shared remote require repository-side enforcement.
+
 ## Unknowns
 
 - Why schema numbers jumped (aglite-5 → 9 → 13) beyond the migration tables in `upkeep.md` / `legacy-migration.md`.

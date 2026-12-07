@@ -16,6 +16,7 @@ Paths are relative to `skills/agentflow/`.
 
 - **ag-dir** — configured record directory, default `.agentflow`. `.agentflow/` in prompts means the configured ag-dir.
 - **ag.json** — project configuration at `<checkout>/<ag-dir>/ag.json`, schema 14 since 9.1.12 (target = bundled template's `schema-version`); `switches.saving-mode` and `switches.save-evidence` required.
+- **Protected ref** — an exact branch ref listed in the committed destination policy with `switches.gate-risk` set to `high`. High-risk advances require candidate-specific owner approval (`references/planning.md#protected-branch-approval`).
 - **Notebook / devlog** — the Markdown log at `<ag-dir>/<notebook-name>` (default `<dirname>.devlog.md`). Starts with STATUS, then rounds.
 - **STATUS** — top section of the notebook: Project, Notebook, Checkout, Branch, Current, Proven, Next, Archived eras (+ Stream, Cleanup, Session for features). Labels are localized by `use-lang`.
 - **Ask / Reply / round** — `# → Ask / A-NNN` heading with captured owner input, then `# → Reply / A-NNN`, then the next Ask. A-NNN is the round ID.

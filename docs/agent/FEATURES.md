@@ -96,6 +96,8 @@ Paths below are relative to `skills/agentflow/` unless they start with `.claude-
 - **3ways drafts (9.1.13)**: the host retains each blind draft under evidence storage (host-only storage when checkout access cannot hide it from the peer) and keeps draft paths, authors, exposure, exchange phase and acceptance state in Current/tracker before interruption; unverified blindness stays unproved (`review.md#3ways-compare-before-implementation` step 1).
 - **Worker language (9.1.12)**: every native/external worker assignment (planning, implementation, review, looper handoffs) is written in English regardless of locale; quoted inputs stay original and the user-facing deliverable language is specified separately (`review.md#give-one-bounded-assignment`).
 
+Ordinary result review compares material requirement, invariant and transition changes with the accepted revision. If that revision is unavailable, use the original owner requirements and decisions and disclose the gap. Unauthorized material changes block acceptance. Inspect test diffs for weakened assertions, lost failure cases and mocked-away boundary checks. Changed expectations need requirement-based justification and lost coverage needs replacement proof (`references/review.md#inspect-the-finished-result`).
+
 ## F7c. Deep review (`deep-review`, 9.1.10)
 
 - **Command**: unquoted `deep-review [target]` (also a `SKILL.md` trigger word); also triggered automatically for mid/high risk after ordinary review (F7). Without a target it uses an unambiguous active or just-finished result, otherwise asks.
@@ -176,6 +178,8 @@ Paths below are relative to `skills/agentflow/` unless they start with `.claude-
 - **Definition**: `references/delivery.md#git-delivery`. Task commit first, owner edits in a separate commit, then push; the empty bootstrap (F4) is the only commit allowed with `auto-commit: off`; never `git add .`/`-A`, force, pull, rebase, stash.
 - **PR description (9.1.13)**: an authorized implementation PR fits the project template or uses four bullets — what changed and why; consequential decisions/assumptions (linking `ASSUMPTION`/`PROPOSED` entries when shareable); where reviewer judgment is needed; applicable AC/INV with observed checks and outstanding human review. Drafting grants no PR write authority.
 
+For protected branches, `references/planning.md#protected-branch-approval` governs direct commits, feature integration, pushes and release updates. The host assesses the checked candidate. Terminal writers defer any enabled target to the host. See `scripts/feature-merge.test.js` for local and remote deferral and push URL selection, and `scripts/looper.test.js` for committed-policy validation and resumption after host landing.
+
 ## F13. Shared records: project rules, backlog, system invariants
 
 - **Definition**: `references/project-rules.md`, `references/session.md#project-rules-and-backlog`, `references/invariants.md`. Since 9.1.10 the owner-facing host is also the only writer of review lessons (`<ag-dir>/sys-review.md`, F7c).
@@ -239,6 +243,8 @@ Paths below are relative to `skills/agentflow/` unless they start with `.claude-
 - **Repair bounds**: reproduce → identify violated requirement → bounded authorized repair → rerun affected checks/review; honor existing limits (looper `max-repairs`), else stop after two unsuccessful repairs of the same failure; never weaken tests/contracts to pass.
 - **Authority**: adds no stage, worker, gate, setting or authority; mutation/crash/destructive probes use isolated disposable copies.
 - **Tests**: prompt-only, except looper inlining ("ordinary review relay preserves configured fresh CLI selection …", "failed combined check requires repair, fresh checks, review, then acceptance" in `scripts/looper.test.js`).
+
+For new or substantially rewritten consequential rules, prefer deterministic functions with time, IDs and observations supplied as inputs. Check decisions against requirement-derived examples and mock-free properties. Exercise ordering, duplicate effects and crash/restart at the actual persistence and effect boundaries (`references/verification.md#functional-core-and-imperative-shell`).
 
 ## F20. Design synchronization (`design-sync`, 9.1.13)
 

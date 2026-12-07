@@ -54,6 +54,8 @@ At routine checkpoints, compare remaining outcomes with the original inputs and 
 
 Question closeout (9.1.11; before that, awaiting an answer kept the round and claim open): finish independent authorized work → save pending scope/gate, question links and resume action in Current/tracker → Reply + next Ask + STATUS → settle workers → release own claim. On the next answer or activation: claim the receiving Ask → recover pending questions through Current/tracker → read each original `- ans:` field plus later resolutions → record the resolution in this round → resume only answered authorized work; if still waiting, close and release again. A `gate-tracker` approval pause uses the same path, with task/delivery still awaiting approval (`planning.md#planning-modes-and-gates`). Empty fields, defaults, silence and bare activation approve nothing. Failure paths: foreign/malformed claim blocks immediately; late conflict retries 60/120/180 s; blocked delivery saves recovery in Current/tracker and still releases the claim when processes are settled.
 
+**Protected delivery (9.1.19).** For each local or remote action, resolve the destination ref and old tip → read committed policy → prepare and check the integrated candidate off the protected ref → assess risk. Changes to applicable protection count as high risk. For high risk, record explicit owner approval for the exact action, destination, old tip, candidate and governing policy. Low/mid risk follows ordinary delivery. Immediately before advancing, recheck identity, proof and approval and atomically require the expected tip. A changed tip, candidate, destination or policy invalidates approval. For a new ref, establish destination policy explicitly and require ref absence (`references/planning.md#protected-branch-approval`).
+
 ## 3. Feature worktree lifecycle
 
 Trigger: `new-feature <name>`, `merge-feature <name> [and cleanup]`, `drop-feature <name>`. Source: `references/features.md`.
@@ -190,6 +192,8 @@ Clean merges with passing checks skip review/acceptance unless contracts changed
 
 Tests: "real Git integration preserves disjoint owner edits …", "simultaneously observed readiness uses group ID order …", "failed combined check requires repair, fresh checks, review, then acceptance", "repair cannot commit unresolved conflict markers", "external forward target movement integrates once …", "adoption refuses branch mismatch, rewrite and foreign operations …", "changed contracts receive original/current context …", "ordinary review relay preserves configured fresh CLI selection …".
 
+At landing, `looper-integration.js:land` saves the checked result and landing intent before testing the committed target policy. An enabled target leaves the branch at its old tip and the result available in `queue.json`. After the host lands that exact result, rerun the queue to reconcile it (`scripts/looper.test.js`).
+
 ## 7. Native handoff
 
 1. Coordinator writes `attempts/<uuid>/assignment.md` and a `handoffs[]` entry; the group keeps its slot.
@@ -239,10 +243,12 @@ agf.js:main  validate argv/flags/name → feature-shell.js:channel(AGF_CD_FILE) 
 ```
 
 - **create**: `feature-common.js:context` (primary registered main, `.wts/ft-<name>`, `feature/<name>`) → if unregistered, refuse a non-empty local or any committed `<ag-dir>/features/<name>/` (9.1.8) → `git worktree add -b` from main tip → ignore preflight on notebook + feature-namespace artifact path → UUID claim → scaffold or resume feature notebook (en/zh-TW) → copy inherited config if absent → release claim → optional `--open` with `default-editor` (failure only warns).
-- **merge**: claim → snapshot/commit feature records plus `--include` paths → scoped candidate (temporary index, `commit-tree`, `merge-tree --write-tree`) excluding main root records → conflicts → `codex exec` in a `.merge-*` checkout (conflict paths only) → checks (10 min each) → candidate commit with original parents → apply to main index/worktree → CAS `git update-ref` → checks on main → gates on → stop → retirement STATUS → optional `--cleanup` (`feature-common.js:retire`) → auto-commit → auto-push. Every phase is saved in `merge-state.json` (`prepared → conflict → checking → ready → applied → integrated → retired → delivered → complete`) so a repeat of the same command resumes.
+- **merge**: check committed main policy → claim → snapshot/commit feature records plus `--include` paths → scoped candidate (temporary index, `commit-tree`, `merge-tree --write-tree`) excluding main root records → conflicts → `codex exec` in a `.merge-*` checkout (conflict paths only) → checks (10 min each) → candidate commit with original parents → apply to main index/worktree → CAS `git update-ref` → checks on main → gates on → stop → retirement STATUS → optional `--cleanup` (`feature-common.js:retire`) → auto-commit → auto-push. Every phase is saved in `merge-state.json` (`prepared → conflict → checking → ready → applied → integrated → retired → delivered → complete`) so a repeat of the same command resumes.
 - **drop**: already absent → no-op message; merged CLI records without `--abandon` → directs to `merge-feature --cleanup`; else `retire` (default requires merged history and no local data; `--abandon` discards).
 
 Tests: `scripts/feature.test.js`, `scripts/feature-merge.test.js`, `scripts/feature-shell.test.js` ("dispatcher validates before effects, routes aliases, and publishes only success", "real terminal CLI aliases create, snapshot, merge and clean up …").
+
+`feature-merge.js` also checks policy before advancing a feature snapshot or delivery ref. For configured pushes, `pushTarget` resolves every actual push URL, including `pushInsteadOf`. `pushDelivery` verifies pending destinations, fast-forward ancestry and consistent expected tips, rechecks configured URLs, then pushes the verified commit with an explicit expected-tip lease. A protected destination requires host continuation.
 
 ## 11. Standalone initializer (`agf init`, 9.1.2)
 

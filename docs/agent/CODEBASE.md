@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Agentflow 9 (skill/plugin/package name `agentflow`, version `9.1.19`; the 9.0.0-beta.1 prerelease was named aglite) is an **AI-agent skill**: a set of Markdown instructions that a coding assistant (Claude Code, Codex, Copilot, other hosts that support skills) loads to keep development work resumable. It gives a project a persistent "notebook" (devlog) where owner requests, decisions, answers and recovery pointers are saved, plus proportionate planning, review routing, Git delivery and isolated feature worktrees.
+Agentflow 9 (skill/plugin/package name `agentflow`, version `9.2.0`; the 9.0.0-beta.1 prerelease was named aglite) is an **AI-agent skill**: a set of Markdown instructions that a coding assistant (Claude Code, Codex, Copilot, other hosts that support skills) loads to keep development work resumable. It gives a project a persistent "notebook" (devlog) where owner requests, decisions, answers and recovery pointers are saved, plus proportionate planning, review routing, Git delivery and isolated feature worktrees.
 
 A small optional Node.js runtime behind one CLI, `agf`, has three bounded parts: the **looper** (`agf looper …`) executes a prepared queue of task groups in parallel Git worktrees, each task in a fresh agent session, and serially integrates results; the **terminal feature CLI** (`agf new-feature|merge-feature|drop-feature`, added in 9.1.0) runs the feature-worktree lifecycle from a shell; the **standalone initializer** (`agf init`, added in 9.1.2) creates Git plus the Agentflow scaffold in a fresh root without model calls.
 
@@ -11,7 +11,7 @@ Users: a human "owner" talking to a coding assistant ("host"). The host is the a
 ## Major use cases
 
 - Start/resume work with `godev` (records saved in `<ag-dir>/<notebook-name>`); fresh Git roots can also be initialized from a shell with `agf init [--lang <locale>]`.
-- Task modes: `fast-lane`, `skip-review`, `go-hunt` (requirements interview; replaced `grill-me` in 9.1.11), `3ways`, `advisors:`, `brownfield` (spelled `browfield` before 9.1.10); staged specification work with `spec-out [request]` (9.1.11); risk-routed verification with `deep-review [target]` (9.1.10); read-only plan review with `simple-check [target]` (9.1.2); interactive animated HTML lesson with `eli5: <topic-or-command>` (9.1.4, reworked in 9.1.6; explains without executing); approval-based shared design-asset synchronization with `design-sync [scope]` and canonical outlines for slide work and offline HTML review decks (`slide-guides` for the full guide).
+- Task modes: `fast-lane`, `skip-review`, `go-hunt` (requirements interview; replaced `grill-me` in 9.1.11), `3ways`, `advisors:`, `brownfield` (spelled `browfield` before 9.1.10); staged specification work with `spec-out [request]` (9.1.11); risk-routed verification with `deep-review [target]` (9.1.10); read-only plan review with `simple-check [target]` (9.1.2); interactive animated HTML lesson with `eli5: <topic-or-command>` (9.1.4, reworked in 9.1.6; explains without executing); approval-based shared design-asset synchronization with `design-sync [scope]`.
 - Owner notes added inline beside earlier Replies (e.g. `+jx:`) are picked up on resume and rechecked before delivery (9.1.13, `references/session.md#inline-comment-intake`).
 - Stage later batches with `append-rounds` / `append-tasks`.
 - Feature worktrees: `new-feature`, `merge-feature`, `drop-feature` (host chat commands), or the terminal equivalents `agf new-feature|merge-feature|drop-feature` (aliases `newft`/`mergeft`/`dropft`).
@@ -57,7 +57,6 @@ docs/agent/              this knowledge base (not shipped as part of the skill)
 | `skills/agentflow/references/session.md` | Notebook claim (ownership), recovery, owner-input capture, `#evidence-storage` (`save-evidence`, 9.1.11; work files and already-needed drafts retained with either setting, 9.1.13), round evidence, `#inline-comment-intake` (9.1.13). |
 | `skills/agentflow/references/delivery.md` | STATUS/Ask/Reply format, receipt, archive, `#questions-during-work` (owner questions saved in the devlog, 9.1.10; question closeout releases the claim, 9.1.11), pre-delivery inline-comment recheck and `design-sync` closeout offer (9.1.13), Git delivery (incl. implementation PR description shape, 9.1.13), notebook rename. |
 | `skills/agentflow/references/design-sync.md` | `design-sync [scope]`: read-only inventory of design-system assets/catalogs/Figma/code, item-by-item owner approval in a devlog question, then only approved syncs (9.1.13). |
-| `skills/agentflow/references/slide-guides.md` | Slide authoring and revision: canonical outline report, projection-oriented composition, interactive HTML deck navigation/notes/reveals, inline review annotations, rehearsal checks (9.1.13). |
 | `skills/agentflow/references/work.md` | Task modes, bounded native visual/media production (`#visual-implementation`), execution (incl. the test-first rule for executable behavior changes, 9.1.9), RUN/WIP checkpoints, diff handling. |
 | `skills/agentflow/references/planning.md` | Design/tracker criteria, `#specification-readiness-and-handoff` (9.1.11), `plan-mode`, gates. |
 | `skills/agentflow/references/spec-out.md` | `spec-out` command: staged specification toward an implementation-ready `design.md` + `tracker.md`; with `spec-out-template.md` (design template) and `spec-out-github.md` (GitHub collaboration, loaded only when selected) (9.1.11). |
@@ -76,10 +75,12 @@ docs/agent/              this knowledge base (not shipped as part of the skill)
 | `skills/agentflow/scripts/looper-report.js` | Progress lines, heartbeat, terminal summary, `results.md` / `evidence/run-*.txt` reports, en/zh-TW dictionary. |
 | `skills/agentflow/scripts/feature.js` | Feature CLI `create` (new-feature) and `drop`. |
 | `skills/agentflow/scripts/feature-merge.js` | Feature CLI `merge` (scoped merge, checks, conflict resolver, retirement, delivery). |
-| `skills/agentflow/scripts/feature-common.js` | Shared feature CLI helpers: context/identity, config discovery, `legacySetting` (also used by the looper since 9.1.13), claims, Trash, `retire`. |
+| `skills/agentflow/scripts/feature-common.js` | Shared feature CLI helpers: context/identity, config discovery, `discover` (shared with the looper), claims, Trash, `retire`. |
 | `skills/agentflow/scripts/feature-shell.js` | `agf shell` function generator and the `AGF_CD_FILE` destination channel. |
 | `skills/agentflow/scripts/init.js` | Standalone initializer `agf init` (`initialize`, `locale`). |
 | `skills/agentflow/scripts/agf.js` | CLI entry: `agf init`, `agf looper run|status|cleanup`, feature commands, `agf shell`. |
+
+The host also invokes the standalone Markdown formatter directly with Node.js 20+ when `switches.auto-format` is on (default). See `references/writing.md#markdown-formatting` and `scripts/format_report.test.js`.
 
 ## Entry points
 
@@ -92,7 +93,7 @@ docs/agent/              this knowledge base (not shipped as part of the skill)
 Run from `skills/agentflow/`:
 
 ```sh
-npm test                      # node --test over all 9 scripts/*.test.js files (list in package.json)
+npm test                      # node --test over all 10 scripts/*.test.js files (list in package.json)
 node scripts/agf.js init [--lang <locale>]
 node scripts/agf.js looper status <run-root>
 node scripts/agf.js looper run <run-root> [--cleanup]
@@ -109,9 +110,9 @@ Tests create real temporary Git repositories and spawn processes; many have 30 s
 
 ## Configuration
 
-- Consumer-project config: `<checkout>/<ag-dir>/ag.json`, schema 14 since 9.1.12 (the target schema is whatever `schema-version` the bundled template holds; `looper.js` reads it as `current_schema`). Template: `skills/agentflow/assets/.agentflow/ag.json`. Keys: `switches` (on/off switches, `plan-mode`, `plan-order`, `review-order`, `use-lang`, `ag-dir`, `notebook-name`), `pipeline-roles`, `model-family`, `external-workers`, optional `native-workers`, `looper-routes`, `looper-limits` (`max-workers` default 3, `max-repairs` default 2, `worker-timeout-minutes` integer 1–1440 default 20 since 9.1.14; validated by `looper.js:read_settings`), `next_update_date`, optional top-level `default-editor` (default `vscode` → runs `code`; used by `agf new-feature --open`). `switches.saving-mode` (`on|off`) is required since schema 13: hosts add `off` only when absent; the looper refuses missing/invalid values. `switches.save-evidence` (`on|off`, default `off`) was added as optional in 9.1.11 and is required since schema 14 (9.1.12): host migration adds `off` only when absent; the looper (`looper.js:read_settings`) refuses missing/invalid values, and feature CLI/initializer discovery (`feature-common.js:discover`) stops on a missing key ("Configuration migration requires host continuation") or an invalid value.
+- Consumer-project config: `<checkout>/<ag-dir>/ag.json`, schema 14 since 9.1.12 (the target schema is whatever `schema-version` the bundled template holds; `feature-common.js:discover` reads it as `targetSchema`). Template: `skills/agentflow/assets/.agentflow/ag.json`. Keys: `switches` (on/off switches, `plan-mode`, `plan-order`, `review-order`, `use-lang`, `ag-dir`, `notebook-name`), `pipeline-roles`, `model-family`, `external-workers`, optional `native-workers`, `looper-routes`, `looper-limits` (`max-workers` default 3, `max-repairs` default 2, `worker-timeout-minutes` integer 1–1440 default 20 since 9.1.14; validated by `looper.js:read_settings`), `next_update_date`, optional top-level `default-editor` (default `vscode` → runs `code`; used by `agf new-feature --open`). `switches.saving-mode` (`on|off`) is required since schema 13: hosts add `off` only when absent; the looper refuses missing/invalid values. `switches.save-evidence` (`on|off`, default `off`) was added as optional in 9.1.11 and is required since schema 14 (9.1.12): host migration adds `off` only when absent; the looper (`looper.js:read_settings`) refuses missing/invalid values, and feature CLI/initializer discovery (`feature-common.js:discover`) stops on a missing key ("Configuration migration requires host continuation") or an invalid value.
 - Optional `switches.gate-risk` defaults to `off`. Setting it to `high` requires a nonempty top-level `protected-refs` list of unique exact branch refs. Omission requires no schema migration. See `references/configuration.md#protected-branch-policy`.
-- Defaults are defined in prose in `references/configuration.md#discovery-and-validation` (ten Boolean switches). Since 9.1.11 the template sets `omit-wip: on`, matching the documented default (it was `off` before).
+- Defaults are defined in prose in `references/configuration.md#discovery-and-validation` (eleven Boolean switches). Since 9.1.11 the template sets `omit-wip: on`, matching the documented default (it was `off` before).
 - Since 9.1.13 the bundled template's `model-family` uses latest selectors (`gpt-latest-astra|sol|luna`, `claude-latest-opus|sonnet|haiku`, each with a fixed effort) instead of pinned model IDs; they are resolved to a concrete model at first dispatch and never written back (`references/review.md#worker-settings`, looper: `looper-agent.js:resolve_latest`). Literal model strings keep working unchanged.
 - The bundled template's `looper-routes` now sets `task`/`repair`/`acceptance` to Codex CLI (`openai` catalog); new configurations replace these with detected defaults (`references/setup.md#detected-worker-defaults`), existing configs keep theirs.
 - Looper queue: `<run-root>/queue.json`, schema 2 (`references/looper.md#schema-and-inputs`).

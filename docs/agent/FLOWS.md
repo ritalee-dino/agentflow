@@ -1,6 +1,6 @@
 # Runtime flows
 
-Flows 1–4d are executed by the host following prompts (no code, no automated tests). Flows 5–11 are implemented in `skills/agentflow/scripts/` and covered by `looper*.test.js` / `feature*.test.js` / `init.test.js`. Paths are relative to `skills/agentflow/`.
+Flows 1–4d are executed by the host following prompts (flow 4d invokes the tested Markdown formatter). Flows 5–11 are implemented in `skills/agentflow/scripts/` and covered by `looper*.test.js` / `feature*.test.js` / `init.test.js`. Paths are relative to `skills/agentflow/`.
 
 ---
 
@@ -21,6 +21,8 @@ Pre-step (9.1.4, `SKILL.md` preamble): text after an unquoted `eli5:` through me
 ## 2. Owned round: claim → work → closeout → delivery
 
 Trigger: actual task or Q&A on-record.
+
+For Brownfield work, persist each gate outcome before advancing. Resume from the linked round evidence and append corrected findings when a gate reopens (`references/brownfield.md#intake-and-recovery`).
 
 ```
 resolve notebook path
@@ -107,11 +109,11 @@ resolve scope (unambiguous affected component/token/icon, else ask)
 
 ---
 
-## 4d. Slide outline to offline HTML review (9.1.15)
+## 4d. Markdown delivery and note resolution
 
-Preserve owner input (`foo.in.md`) → create or revise the canonical outline (`foo.out.md`) with unique slide IDs, projected copy, speaker notes, visual direction and applicable interactions → deliver the outline if that is the requested scope. Preserve established filenames on revision.
+With `auto-format` enabled, stage the editable draft (only the new Reply for a notebook) → run `node scripts/format_report.js -- PATH.md` → inspect the diff for meaning, nesting and exact content → insert or deliver. Preserve the draft and format manually if the tool is unavailable, fails or changes meaning (`references/writing.md#markdown-formatting`).
 
-For a requested HTML deck, validate the outline blocks → hand the outline and format to the visual author (`references/work.md#visual-implementation`) → render `foo.slide.html` → compare IDs, order, titles, copy and interactions → open from disk and exercise navigation, disclosures, notes, annotation editing/persistence and JSON export. Reconcile exported comments with the reviewed deck and outline, apply accepted corrections and rebuild. Produce a separate audience playback edition only on explicit request. Source: `references/slide-guides.md`.
+After saving a complete disposition and Reply link, verify the original note and mark its initials once on an owned editable source. Carry pending marks in Current/tracker for reconciliation on resume. Leave partial or ambiguous notes open (`references/session.md#inline-comment-intake`).
 
 ## 5. `agf looper status`
 
@@ -129,7 +131,7 @@ Trigger: host (or owner in a terminal) runs `agf looper run <run-root> [--cleanu
 0. If `queue.cleanup` exists, `looper-cleanup.js:assert_completed` + matching completed cleanup → return 0 without settings, claims or workers.
 1. `load(root)` → `validate`: rejects legacy fields, requires schema 2, physical Git-root `repo`, valid `target_branch`, full `base_commit`, authorization booleans, registered checks, `group-NNN.md` files with exactly one `## <task>` heading per task, safe `allowed_paths` (not `.git`/`.wts`/`.aglite-records`), `depends_on` only to earlier groups, no unregistered group files.
 2. `request_text`: request file must be regular, UTF-8, sha256 = `request_sha256`.
-3. `read_settings(q.repo)`: walks repo for `ag.json` (skips `.git`, `node_modules`, `.aglite-records`, nested checkouts), exactly one canonical config, schema = bundled template `current_schema` (14 since 9.1.12) or absent, no legacy key (`feature-common.js:legacySetting`, 9.1.13), `switches.saving-mode` and `switches.save-evidence` (required since 9.1.12; optional in 9.1.11) exactly `on|off` — a missing key throws "missing: migrate via the owner-facing host", `looper-limits` (`max-workers`, `max-repairs`, and since 9.1.14 `worker-timeout-minutes` integer 1–1440, default 20 → `worker_timeout_ms`). Returns sha256 digest.
+3. `read_settings(q.repo)` calls `feature-common.js:discover(repo, { looper: true })` for canonical configuration and schema checks, then validates `looper-limits` (`max-workers`, `max-repairs`, and since 9.1.14 `worker-timeout-minutes` integer 1–1440, default 20 → `worker_timeout_ms`). Returns sha256 digest.
 4. If any group needs a new task attempt, `select(settings, 'task')` validates routes before any claim/worktree (latest selectors are not resolved here; that happens at dispatch, 6c).
 5. Claims: `.queue.owner` and `<git-common-dir>/aglite-target-<sha>.owner` via `acquire` (takeover only if old claim process and recorded children are proved stopped).
 6. Reconcile: landed-but-unrecorded integration (`phase: landing` and `looper-integration.js:landing_applied` — result is an ancestor of the target, otherwise a saved reflog-coverage digest must prove it was never applied) → `finished_merge`; `adopt_target(q, save, 'startup')` records compatible forward movement, failure → `lane_error`; re-prove done tasks/groups; resume pending ordinary-review handoffs; check notebooks of in-progress groups.

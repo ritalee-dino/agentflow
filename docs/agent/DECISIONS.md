@@ -57,7 +57,7 @@ Superseded in 9.1.0: the former rule that CLI repair and CLI review must differ 
 
 ## D13. Coordinator never migrates configuration — [Documented] + [Implemented]
 
-`looper.md#scope-and-maintenance`; `read_settings` throws on legacy/old schema with "migrate … via the host"; since 9.1.13 it also refuses legacy keys at the current schema through the shared `feature-common.js:legacySetting`. Migration is an owner-facing host responsibility (`upkeep.md`).
+`looper.md#scope-and-maintenance`; `read_settings` throws on legacy/old schema with "migrate … via the host"; since 9.1.13 it also refuses legacy keys at the current schema through `feature-common.js:discover` and its internal `legacySetting` check. Migration is an owner-facing host responsibility (`upkeep.md`).
 
 ## D14. Original request is pinned by sha256 — [Documented] + [Implemented]
 
@@ -89,7 +89,7 @@ Commit messages `release: aglite @ <sha>` / `release: agentflow @ <sha>` and CHA
 
 ## D21. Target config schema comes from the bundled template — [Documented] + [Implemented]
 
-`references/configuration.md#discovery-and-validation`: the target schema is the template's integer `schema-version`, "not the package version or a remote latest release"; versions above it stop. Code: `looper.js` and both test files read `current_schema` from `assets/.agentflow/ag.json`, so bumping the template bumps what the looper accepts. Schema 13 (9.0.0) made `switches.saving-mode` required; schema 14 (9.1.12) made `switches.save-evidence` required (`references/upkeep.md#automatic-migration`). Fixtures in `feature*.test.js`/`init.test.js` now read the schema from the template instead of hard-coding it.
+`references/configuration.md#discovery-and-validation`: the target schema is the template's integer `schema-version`, "not the package version or a remote latest release"; versions above it stop. Code: `feature-common.js:discover` reads the target schema from `assets/.agentflow/ag.json`, so bumping the template bumps what the looper accepts. Schema 13 (9.0.0) made `switches.saving-mode` required; schema 14 (9.1.12) made `switches.save-evidence` required (`references/upkeep.md#automatic-migration`). Fixtures in `feature*.test.js`/`init.test.js` now read the schema from the template instead of hard-coding it.
 
 ## D22. Rename to `agentflow` keeps looper runtime identifiers — [Documented]
 

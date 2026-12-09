@@ -69,7 +69,7 @@ All state is plain files written by the host, under the configured `ag-dir` (def
 
 | File | Purpose | Template |
 | --- | --- | --- |
-| `<ag-dir>/ag.json` | settings, schema 14 (`switches.saving-mode` and, since 9.1.12, `switches.save-evidence` required) | `assets/.agentflow/ag.json` |
+| `<ag-dir>/ag.json` | settings, schema 15 (`switches.saving-mode` and, since 9.1.12, `switches.save-evidence` required) | `assets/.agentflow/ag.json` |
 | `<ag-dir>/<notebook-name>` | devlog: STATUS + append-only Ask/Reply rounds | `assets/.agentflow/devlog.md` |
 | `.<notebook>.owner` beside notebook | session claim JSON `{session, ask, claimed_at}` created with `wx`; released at round close, including when the host yields for owner answers (9.1.11) | — |
 | `<ag-dir>/backlog.md`, `<ag-dir>/sys-invariants.md`, optional `<ag-dir>/rules.md` | shared records | assets |

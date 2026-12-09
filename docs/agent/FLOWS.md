@@ -111,7 +111,9 @@ resolve scope (unambiguous affected component/token/icon, else ask)
 
 ## 4d. Markdown delivery and note resolution
 
-With `auto-format` enabled, stage the editable draft (only the new Reply for a notebook) → run `node scripts/format_report.js -- PATH.md` → inspect the diff for meaning, nesting and exact content → insert or deliver. Preserve the draft and format manually if the tool is unavailable, fails or changes meaning (`references/writing.md#markdown-formatting`).
+During settings discovery, the host validates `auto-format` and `pretty-print` wherever either appears in supported settings. It renames the legacy key, collapses equal pairs and stops on conflicting or invalid values. Deferred writes use the mapped value in memory. If both keys are absent, formatting defaults to on without inserting a key (`references/upkeep.md#automatic-migration`).
+
+With `pretty-print` enabled, stage the editable draft (only the new Reply for a notebook) → run `node scripts/format_report.js -- PATH.md` → inspect the diff for meaning, nesting and exact content → insert or deliver. Preserve the draft and format manually if the tool is unavailable, fails or changes meaning (`references/writing.md#markdown-formatting`).
 
 After saving a complete disposition and Reply link, verify the original note and mark its initials once on an owned editable source. Carry pending marks in Current/tracker for reconciliation on resume. Leave partial or ambiguous notes open (`references/session.md#inline-comment-intake`).
 

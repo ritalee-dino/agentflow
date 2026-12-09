@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Agentflow 9 (skill/plugin/package name `agentflow`, version `9.2.0`; the 9.0.0-beta.1 prerelease was named aglite) is an **AI-agent skill**: a set of Markdown instructions that a coding assistant (Claude Code, Codex, Copilot, other hosts that support skills) loads to keep development work resumable. It gives a project a persistent "notebook" (devlog) where owner requests, decisions, answers and recovery pointers are saved, plus proportionate planning, review routing, Git delivery and isolated feature worktrees.
+Agentflow 9 (skill/plugin/package name `agentflow`, version `9.2.2`; the 9.0.0-beta.1 prerelease was named aglite) is an **AI-agent skill**: a set of Markdown instructions that a coding assistant (Claude Code, Codex, Copilot, other hosts that support skills) loads to keep development work resumable. It gives a project a persistent "notebook" (devlog) where owner requests, decisions, answers and recovery pointers are saved, plus proportionate planning, review routing, Git delivery and isolated feature worktrees.
 
 A small optional Node.js runtime behind one CLI, `agf`, has three bounded parts: the **looper** (`agf looper …`) executes a prepared queue of task groups in parallel Git worktrees, each task in a fresh agent session, and serially integrates results; the **terminal feature CLI** (`agf new-feature|merge-feature|drop-feature`, added in 9.1.0) runs the feature-worktree lifecycle from a shell; the **standalone initializer** (`agf init`, added in 9.1.2) creates Git plus the Agentflow scaffold in a fresh root without model calls.
 
@@ -16,7 +16,7 @@ Users: a human "owner" talking to a coding assistant ("host"). The host is the a
 - Stage later batches with `append-rounds` / `append-tasks`.
 - Feature worktrees: `new-feature`, `merge-feature`, `drop-feature` (host chat commands), or the terminal equivalents `agf new-feature|merge-feature|drop-feature` (aliases `newft`/`mergeft`/`dropft`).
 - Grouped parallel execution: `prepare-tasks`, `run-tasks`, `handle-tasks` → `agf looper run|status`; explicit post-run cleanup via `agf looper cleanup` or `run --cleanup`.
-- Configuration migration from older Agentflow 8 / earlier agentflow schemas (9–13, `aglite-5`) to schema 14 (9.1.12; schema 13 → 14 only adds `switches.save-evidence: off` when absent).
+- Configuration migration from older Agentflow 8 / earlier agentflow schemas (9–14, `aglite-5`) to schema 15. The host preserves formatting opt-outs when migrating `auto-format` to `pretty-print`.
 
 ## Technology stack
 
@@ -80,7 +80,7 @@ docs/agent/              this knowledge base (not shipped as part of the skill)
 | `skills/agentflow/scripts/init.js` | Standalone initializer `agf init` (`initialize`, `locale`). |
 | `skills/agentflow/scripts/agf.js` | CLI entry: `agf init`, `agf looper run|status|cleanup`, feature commands, `agf shell`. |
 
-The host also invokes the standalone Markdown formatter directly with Node.js 20+ when `switches.auto-format` is on (default). See `references/writing.md#markdown-formatting` and `scripts/format_report.test.js`.
+The host also invokes the standalone Markdown formatter directly with Node.js 20+ when `switches.pretty-print` is on (default). See `references/writing.md#markdown-formatting` and `scripts/format_report.test.js`.
 
 ## Entry points
 
@@ -110,7 +110,7 @@ Tests create real temporary Git repositories and spawn processes; many have 30 s
 
 ## Configuration
 
-- Consumer-project config: `<checkout>/<ag-dir>/ag.json`, schema 14 since 9.1.12 (the target schema is whatever `schema-version` the bundled template holds; `feature-common.js:discover` reads it as `targetSchema`). Template: `skills/agentflow/assets/.agentflow/ag.json`. Keys: `switches` (on/off switches, `plan-mode`, `plan-order`, `review-order`, `use-lang`, `ag-dir`, `notebook-name`), `pipeline-roles`, `model-family`, `external-workers`, optional `native-workers`, `looper-routes`, `looper-limits` (`max-workers` default 3, `max-repairs` default 2, `worker-timeout-minutes` integer 1–1440 default 20 since 9.1.14; validated by `looper.js:read_settings`), `next_update_date`, optional top-level `default-editor` (default `vscode` → runs `code`; used by `agf new-feature --open`). `switches.saving-mode` (`on|off`) is required since schema 13: hosts add `off` only when absent; the looper refuses missing/invalid values. `switches.save-evidence` (`on|off`, default `off`) was added as optional in 9.1.11 and is required since schema 14 (9.1.12): host migration adds `off` only when absent; the looper (`looper.js:read_settings`) refuses missing/invalid values, and feature CLI/initializer discovery (`feature-common.js:discover`) stops on a missing key ("Configuration migration requires host continuation") or an invalid value.
+- Consumer-project config: `<checkout>/<ag-dir>/ag.json`, schema 15 since 9.2.2 (the target schema is whatever `schema-version` the bundled template holds; `feature-common.js:discover` reads it as `targetSchema`). Template: `skills/agentflow/assets/.agentflow/ag.json`. Keys: `switches` (on/off switches, `plan-mode`, `plan-order`, `review-order`, `use-lang`, `ag-dir`, `notebook-name`), `pipeline-roles`, `model-family`, `external-workers`, optional `native-workers`, `looper-routes`, `looper-limits` (`max-workers` default 3, `max-repairs` default 2, `worker-timeout-minutes` integer 1–1440 default 20 since 9.1.14; validated by `looper.js:read_settings`), `next_update_date`, optional top-level `default-editor` (default `vscode` → runs `code`; used by `agf new-feature --open`). `switches.saving-mode` (`on|off`) is required since schema 13: hosts add `off` only when absent; the looper refuses missing/invalid values. `switches.save-evidence` (`on|off`, default `off`) was added as optional in 9.1.11 and is required since schema 14 (9.1.12): host migration adds `off` only when absent; the looper (`looper.js:read_settings`) refuses missing/invalid values, and feature CLI/initializer discovery (`feature-common.js:discover`) stops on a missing key ("Configuration migration requires host continuation") or an invalid value.
 - Optional `switches.gate-risk` defaults to `off`. Setting it to `high` requires a nonempty top-level `protected-refs` list of unique exact branch refs. Omission requires no schema migration. See `references/configuration.md#protected-branch-policy`.
 - Defaults are defined in prose in `references/configuration.md#discovery-and-validation` (eleven Boolean switches). Since 9.1.11 the template sets `omit-wip: on`, matching the documented default (it was `off` before).
 - Since 9.1.13 the bundled template's `model-family` uses latest selectors (`gpt-latest-astra|sol|luna`, `claude-latest-opus|sonnet|haiku`, each with a fixed effort) instead of pinned model IDs; they are resolved to a concrete model at first dispatch and never written back (`references/review.md#worker-settings`, looper: `looper-agent.js:resolve_latest`). Literal model strings keep working unchanged.

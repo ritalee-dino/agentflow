@@ -177,9 +177,11 @@ CHANGELOG 9.1.13 ("approval-based `design-sync`"); `references/design-sync.md`, 
 
 CHANGELOG 9.2.3 ("The walkthrough skips product edits, external workers, commits and pushes"); `references/full-explore.md#scope-throughout-the-task` ("These limits override automatic setup and Git delivery, including unrelated commits"); `SKILL.md` preamble (loaded before setup, dispatch or automatic effects); `configuration.md#session-release-check`. The limits follow the task across resumes. Output that might auto-publish moves to a verified private artifact location. Like D27, mentions, examples and `eli5:` payloads never start the command. Rationale beyond these statements is not given.
 
-## D43. Auto-commit saves all eligible checkout changes, but pushes only known-origin commits — [Documented]
+## D43. Auto-commit covers only whole files the agent changed; auto-push only authorized task commits — [Documented]
 
-Changed in 9.2.3 (was: task commit, then one separate owner-edit commit; pre-existing contents excluded from the first delivery). CHANGELOG 9.2.3; `references/delivery.md#git-delivery`. With `auto-commit: on`, pre-existing changes are recorded before task edits so attribution stays possible, and every safely separable remaining change is committed separately without changing Git author identity or adopting it as task work. Other contributors' or unknown-origin commits stay local unless the owner authorizes pushing them, and a push that would include one is skipped entirely. Protected-branch approval (D41) still applies to each ref advance.
+Changed in 9.2.5. CHANGELOG 9.2.5; `references/delivery.md#git-delivery`, `configuration.md#git-delivery`, `work.md#execute-and-checkpoint`. With `auto-commit: on`, pre-existing changes are still identified before task edits, but only files the agent changed for the Ask are committed, whole (user edits in the same files included, no hunk splitting). Other files keep their contents and staging and are never committed separately. Auto-push checks every outgoing commit and skips the push if any falls outside the authorized task. Protected-branch approval (D41) still applies to each ref advance.
+
+History: before 9.2.3, task commit plus one separate owner-edit commit, pre-existing contents excluded from the first delivery. 9.2.3–9.2.4: every safely separable remaining checkout change was committed separately (user-edit / neutral labels) and other-contributor or unknown-origin commits were local-only. 9.2.5 dropped that; an unpushed separate commit left by those versions now blocks automatic pushes. Rationale beyond the changelog is not given.
 
 ## D44. Optional work must justify itself; required duties do not change — [Documented]
 

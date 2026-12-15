@@ -30,7 +30,7 @@ resolve notebook path
 → apply save-evidence (off: skip optional evidence links; work files/drafts kept)   session.md#evidence-storage
 → read active Ask, STATUS Current, tracker Recovery, permitted evidence, retained work files   session.md#activate-and-recover step 3
 → inline-comment intake: latest delivered round + linked earlier replies (9.1.13)   session.md#inline-comment-intake
-→ auto-commit on: record pre-existing staged/unstaged/untracked changes before capture or task edits (9.2.3)   session.md step 2, delivery.md#git-delivery
+→ auto-commit on: identify pre-existing changes before capture or task edits; track files the agent changes for this Ask (9.2.5)   session.md step 2, delivery.md#git-delivery
 → capture unrecorded owner messages with "+ " prefix                step 4
 → read project rules, sys-invariants                                step 5
 → planning criteria / gates                                         planning.md
@@ -46,8 +46,9 @@ resolve notebook path
 → repeat inline-comment intake; answer each note with its source or carry it with a blocker (9.1.13)
 → shared design asset changed + concrete discrepancy → optional design-sync offer as devlog question (9.1.13, flow 4c)
 → render Reply + next Ask + STATUS in one write                     delivery.md#notebook-and-delivery
-→ task commit (if any) → separate remaining-change commits → whole-checkout rescan → push (if switches on)   delivery.md#git-delivery
-   push includes a local-only commit (other contributor / unknown origin) → skip entire push, report (9.2.3)
+→ task commit of whole agent-changed files (if any) → verify committed paths and unrelated staging → push (if switches on)   delivery.md#git-delivery
+   other files: contents and staging untouched, no separate commit (9.2.5)
+   any outgoing commit outside the authorized task → skip entire push, report (9.2.5)
 → settle workers, release own claim                                 session.md#notebook-ownership
 → chat: "→ Updated: A-NNN | <notebook>" receipt (inline-reply off)
 ```

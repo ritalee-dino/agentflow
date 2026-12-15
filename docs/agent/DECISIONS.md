@@ -173,6 +173,18 @@ CHANGELOG 9.1.13 ("approval-based `design-sync`"); `references/design-sync.md`, 
 
 `references/planning.md#protected-branch-approval` binds approval to the checked candidate, action and pre-change target so a candidate or working-tree edit cannot weaken its own gate. The host handles risk and approval. Terminal writers share `looper-state.js:require_host_for_protected_ref` and defer on a matching enabled ref. Other writers to a shared remote require repository-side enforcement.
 
+## D42. `full-explore` is documentation-only and overrides automatic effects — [Documented]
+
+CHANGELOG 9.2.3 ("The walkthrough skips product edits, external workers, commits and pushes"); `references/full-explore.md#scope-throughout-the-task` ("These limits override automatic setup and Git delivery, including unrelated commits"); `SKILL.md` preamble (loaded before setup, dispatch or automatic effects); `configuration.md#session-release-check`. The limits follow the task across resumes. Output that might auto-publish moves to a verified private artifact location. Like D27, mentions, examples and `eli5:` payloads never start the command. Rationale beyond these statements is not given.
+
+## D43. Auto-commit saves all eligible checkout changes, but pushes only known-origin commits — [Documented]
+
+Changed in 9.2.3 (was: task commit, then one separate owner-edit commit; pre-existing contents excluded from the first delivery). CHANGELOG 9.2.3; `references/delivery.md#git-delivery`. With `auto-commit: on`, pre-existing changes are recorded before task edits so attribution stays possible, and every safely separable remaining change is committed separately without changing Git author identity or adopting it as task work. Other contributors' or unknown-origin commits stay local unless the owner authorizes pushing them, and a push that would include one is skipped entirely. Protected-branch approval (D41) still applies to each ref advance.
+
+## D44. Optional work must justify itself; required duties do not change — [Documented]
+
+CHANGELOG 9.2.4; `references/project-rules.md` (Proportionality). Optional work is added, repeated or continued only for a named unmet need or credible risk, reusing valid results and expanding only on evidence. Required outcomes, checks, review, approvals and safety duties are preserved, and the rule adds no stage or record (consistent with D26).
+
 ## Unknowns
 
 - Why schema numbers jumped (aglite-5 → 9 → 13) beyond the migration tables in `upkeep.md` / `legacy-migration.md`.

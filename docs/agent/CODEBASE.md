@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Agentflow 9 (skill/plugin/package name `agentflow`, version `9.2.2`; the 9.0.0-beta.1 prerelease was named aglite) is an **AI-agent skill**: a set of Markdown instructions that a coding assistant (Claude Code, Codex, Copilot, other hosts that support skills) loads to keep development work resumable. It gives a project a persistent "notebook" (devlog) where owner requests, decisions, answers and recovery pointers are saved, plus proportionate planning, review routing, Git delivery and isolated feature worktrees.
+Agentflow 9 (skill/plugin/package name `agentflow`, version `9.2.4`; the 9.0.0-beta.1 prerelease was named aglite) is an **AI-agent skill**: a set of Markdown instructions that a coding assistant (Claude Code, Codex, Copilot, other hosts that support skills) loads to keep development work resumable. It gives a project a persistent "notebook" (devlog) where owner requests, decisions, answers and recovery pointers are saved, plus proportionate planning, review routing, Git delivery and isolated feature worktrees.
 
 A small optional Node.js runtime behind one CLI, `agf`, has three bounded parts: the **looper** (`agf looper …`) executes a prepared queue of task groups in parallel Git worktrees, each task in a fresh agent session, and serially integrates results; the **terminal feature CLI** (`agf new-feature|merge-feature|drop-feature`, added in 9.1.0) runs the feature-worktree lifecycle from a shell; the **standalone initializer** (`agf init`, added in 9.1.2) creates Git plus the Agentflow scaffold in a fresh root without model calls.
 
@@ -12,6 +12,7 @@ Users: a human "owner" talking to a coding assistant ("host"). The host is the a
 
 - Start/resume work with `godev` (records saved in `<ag-dir>/<notebook-name>`); fresh Git roots can also be initialized from a shell with `agf init [--lang <locale>]`.
 - Task modes: `fast-lane`, `skip-review`, `go-hunt` (requirements interview; replaced `grill-me` in 9.1.11), `3ways`, `advisors:`, `brownfield` (spelled `browfield` before 9.1.10); staged specification work with `spec-out [request]` (9.1.11); risk-routed verification with `deep-review [target]` (9.1.10); read-only plan review with `simple-check [target]` (9.1.2); interactive animated HTML lesson with `eli5: <topic-or-command>` (9.1.4, reworked in 9.1.6; explains without executing); approval-based shared design-asset synchronization with `design-sync [scope]`.
+- Documentation-only repository walkthrough with `full-explore` (9.2.3): one local index, journey inventory, diagrams and offline interactive chapters; no product edits, external workers, commits or pushes (`references/full-explore.md`).
 - Owner notes added inline beside earlier Replies (e.g. `+jx:`) are picked up on resume and rechecked before delivery (9.1.13, `references/session.md#inline-comment-intake`).
 - Stage later batches with `append-rounds` / `append-tasks`.
 - Feature worktrees: `new-feature`, `merge-feature`, `drop-feature` (host chat commands), or the terminal equivalents `agf new-feature|merge-feature|drop-feature` (aliases `newft`/`mergeft`/`dropft`).
@@ -55,7 +56,7 @@ docs/agent/              this knowledge base (not shipped as part of the skill)
 | `skills/agentflow/SKILL.md` | Entry prompt. "Route before records" ordering and "Load only the applicable procedure" map. |
 | `skills/agentflow/references/configuration.md` | `ag.json` discovery, validation, switches, release check. |
 | `skills/agentflow/references/session.md` | Notebook claim (ownership), recovery, owner-input capture, `#evidence-storage` (`save-evidence`, 9.1.11; work files and already-needed drafts retained with either setting, 9.1.13), round evidence, `#inline-comment-intake` (9.1.13). |
-| `skills/agentflow/references/delivery.md` | STATUS/Ask/Reply format, receipt, archive, `#questions-during-work` (owner questions saved in the devlog, 9.1.10; question closeout releases the claim, 9.1.11), pre-delivery inline-comment recheck and `design-sync` closeout offer (9.1.13), Git delivery (incl. implementation PR description shape, 9.1.13), notebook rename. |
+| `skills/agentflow/references/delivery.md` | STATUS/Ask/Reply format, receipt, archive, `#questions-during-work` (owner questions saved in the devlog, 9.1.10; question closeout releases the claim, 9.1.11), pre-delivery inline-comment recheck and `design-sync` closeout offer (9.1.13), `#long-running-work` (Reply per accepted phase, 9.2.3), Git delivery (incl. implementation PR description shape, 9.1.13; since 9.2.3 pre-edit attribution, separate commits of eligible remaining checkout changes and push limits for local-only commits), notebook rename. |
 | `skills/agentflow/references/design-sync.md` | `design-sync [scope]`: read-only inventory of design-system assets/catalogs/Figma/code, item-by-item owner approval in a devlog question, then only approved syncs (9.1.13). |
 | `skills/agentflow/references/work.md` | Task modes, bounded native visual/media production (`#visual-implementation`), execution (incl. the test-first rule for executable behavior changes, 9.1.9), RUN/WIP checkpoints, diff handling. |
 | `skills/agentflow/references/planning.md` | Design/tracker criteria, `#specification-readiness-and-handoff` (9.1.11), `plan-mode`, gates. |
@@ -66,6 +67,7 @@ docs/agent/              this knowledge base (not shipped as part of the skill)
 | `skills/agentflow/references/verification.md` | Adaptive verification (9.1.12): one failure-driven method for choosing checks, state/formal-method proof limits, model-to-implementation correspondence, bounded repair and acceptance claims, shared by planning, implementation, review, deep review, acceptance/final-audit advisors, brownfield and looper repair/review/acceptance prompts. |
 | `skills/agentflow/references/simple-check.md` | `simple-check` command and the canonical adequacy/scope/minimality `#check` reused by planning and review. |
 | `skills/agentflow/references/features.md` | `new-feature`/`merge-feature`/`drop-feature`; `#terminal-cli` owns the `agf` feature commands. |
+| `skills/agentflow/references/full-explore.md` | `full-explore` command (9.2.3): documentation-only walkthrough — inventory (`docs/map.md`), overview, per-journey tracing with the `codewalk` advisor, `eli5.md`-based interactive chapters, maintainer checks, `product-docs` gap review and a chat handoff of the local entry path. |
 | `skills/agentflow/references/looper.md` | Looper contract (owns execution behavior). |
 | `skills/agentflow/scripts/looper.js` | Coordinator: `run`, `status`, queue validation, settings selection. |
 | `skills/agentflow/scripts/looper-agent.js` | Process launching, CLI argument building, result parsing, checks; latest-selector catalog resolution (`resolve_latest`, 9.1.13). |

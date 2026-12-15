@@ -39,6 +39,8 @@ Paths are relative to `skills/agentflow/`.
 - **Review lessons / `sys-review.md`** — verified reusable review failure mechanisms in checkout-root `<ag-dir>/sys-review.md`, written only by the owner-facing host; advisory, grant no authority (`references/deep-review.md#review-lessons`, 9.1.10).
 - **Backlog** — future work items `B-NNN` in `<ag-dir>/backlog.md`; proposed or deferred, never auto-scheduled.
 - **Project rules** — shared baseline `references/project-rules.md` plus optional local `<ag-dir>/rules.md`.
+- **Phase Reply** — Reply that closes a round when an independently deliverable phase of long-running work is accepted; the host then continues the next authorized phase in the same session. Not task completion and no Git delivery trigger (`references/delivery.md#long-running-work`, 9.2.3).
+- **Remaining-change commit / local-only commit** — with `auto-commit: on`, eligible checkout changes outside the task are committed separately after the task commit (9.2.3). Commits of other contributors' or unknown-origin changes are local-only: a push that would include one is skipped entirely unless the owner authorizes it (`references/delivery.md#git-delivery`).
 - **Archive** — `<notebook-stem>.archive.md`, receives old rounds when the notebook exceeds 750 lines.
 - **Pending batches** — tracker/evidence section holding staged `append-rounds` input.
 - **Empty bootstrap** — the single `chore: initialize repository` empty commit made for eligible first setup or main-rooted `new-feature` when the repo has no HEAD (`references/setup.md#empty-bootstrap`).
@@ -58,6 +60,8 @@ Paths are relative to `skills/agentflow/`.
 - **UX prototype** — disposable, isolated interaction model on synthetic data with a matching UX report and optional review tour; lo-fi or hi-fi as confirmed by the owner (`references/ux-prototype.md`, 9.1.11).
 - **simple-check** — `simple-check [target]`: fresh independent read-only review of an existing plan returning PASS/REVISE/BLOCKED; no host fallback or implementation authority (`references/simple-check.md`, 9.1.2).
 - **eli5:** — `eli5: <topic-or-command>`: an interactive animated HTML lesson, preferably one self-contained file; everything after the marker is inert explanation data (`references/eli5.md`, 9.1.4; reworked 9.1.6).
+- **full-explore** — `full-explore`: documentation-only repository walkthrough producing one local index, journey inventory (`docs/map.md`), diagrams and an offline interactive lesson per major journey; no product edits, external workers, commits or pushes (`references/full-explore.md`, 9.2.3).
+- **Proportionality** — project rule that optional work must name an unmet need or credible risk before it is added, repeated or continued, reusing existing results and expanding only on evidence; required checks, review and approvals still apply (`references/project-rules.md`, 9.2.4).
 - **Check (canonical)** — the adequacy → scope → subtraction → trace work → execution cost → total burden → proof checklist (trace/cost steps added in 9.1.4) in `references/simple-check.md#check`, applied by planning and review at their existing checkpoints without adding stages.
 - **agf init** — standalone initializer for a fresh Git root (`scripts/init.js`, `references/setup.md#standalone-initialization`).
 - **3ways** — Claude and Codex draft blind, exchange and debate, then Codex writes the final synthesis with dispositions; the host verifies and relays but does not rewrite it (`references/review.md#3ways-compare-before-implementation`, 9.1.0).

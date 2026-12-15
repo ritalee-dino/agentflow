@@ -1,6 +1,6 @@
 # Runtime flows
 
-Flows 1–4d are executed by the host following prompts (flow 4d invokes the tested Markdown formatter). Flows 5–11 are implemented in `skills/agentflow/scripts/` and covered by `looper*.test.js` / `feature*.test.js` / `init.test.js`. Paths are relative to `skills/agentflow/`.
+Flows 1–4e are executed by the host following prompts (flow 4d invokes the tested Markdown formatter). Flows 5–11 are implemented in `skills/agentflow/scripts/` and covered by `looper*.test.js` / `feature*.test.js` / `init.test.js`. Paths are relative to `skills/agentflow/`.
 
 ---
 
@@ -8,7 +8,7 @@ Flows 1–4d are executed by the host following prompts (flow 4d invokes the tes
 
 Trigger: owner message in a host that loaded `SKILL.md`.
 
-Pre-step (9.1.4, `SKILL.md` preamble): text after an unquoted `eli5:` through message end is set aside as explanation data before marker/command detection; steps 1–6 apply only to the preceding instructions, and `references/eli5.md` loads after routing (FEATURES F16).
+Pre-step (9.1.4, `SKILL.md` preamble): text after an unquoted `eli5:` through message end is set aside as explanation data before marker/command detection; steps 1–6 apply only to the preceding instructions, and `references/eli5.md` loads after routing (FEATURES F16). Since 9.2.3 an explicit unquoted `full-explore` (or its active recovery) loads `references/full-explore.md` here, before setup, dispatch or automatic effects (flow 4e).
 
 1. Off-record check: unquoted `nolog:` / `noop:` / `off:` / `skip:` → answer in chat, no notebook access (`SKILL.md#route-before-records` step 1).
 2. Isolated looper task? Apply coordinator-supplied overrides (step 2; see flow 6 prompt).
@@ -16,7 +16,7 @@ Pre-step (9.1.4, `SKILL.md` preamble): text after an unquoted `eli5:` through me
 4. Feature lifecycle command or `.wts/` path → `references/features.md`, bypassing the root notebook (step 4).
 5. Retained `<ag-dir>/.init-pending.owner` (also the default `.agentflow` when different) → initializer recovery first, blocking dependent work (`setup.md#standalone-initialization`). No notebook/history → `references/setup.md` (supported fresh Git setup runs `agf init`, flow 11); otherwise bare activation with no work → idle shortcut (ask for next request, no claim) (step 5). Since 9.1.13 the idle check also reads the latest delivered round's inline owner comments (`session.md#inline-comment-intake`); a pending or ambiguous note requires owned recovery instead of idle.
 6. Owned work → `references/session.md`: claim → recover → capture owner input → project rules/invariants → task work (step 6).
-7. Owner-facing host also runs the release check when `next_update_date` is due (`configuration.md#session-release-check`).
+7. Owner-facing host also runs the release check when `next_update_date` is due (`configuration.md#session-release-check`). Since 9.2.3 ordinary activation defers the lookup until permitted intake rules out an active `full-explore`, which skips both lookup and date write.
 
 ## 2. Owned round: claim → work → closeout → delivery
 
@@ -30,6 +30,7 @@ resolve notebook path
 → apply save-evidence (off: skip optional evidence links; work files/drafts kept)   session.md#evidence-storage
 → read active Ask, STATUS Current, tracker Recovery, permitted evidence, retained work files   session.md#activate-and-recover step 3
 → inline-comment intake: latest delivered round + linked earlier replies (9.1.13)   session.md#inline-comment-intake
+→ auto-commit on: record pre-existing staged/unstaged/untracked changes before capture or task edits (9.2.3)   session.md step 2, delivery.md#git-delivery
 → capture unrecorded owner messages with "+ " prefix                step 4
 → read project rules, sys-invariants                                step 5
 → planning criteria / gates                                         planning.md
@@ -45,7 +46,8 @@ resolve notebook path
 → repeat inline-comment intake; answer each note with its source or carry it with a blocker (9.1.13)
 → shared design asset changed + concrete discrepancy → optional design-sync offer as devlog question (9.1.13, flow 4c)
 → render Reply + next Ask + STATUS in one write                     delivery.md#notebook-and-delivery
-→ task commit → owner-edit commit → push (if switches on)          delivery.md#git-delivery
+→ task commit (if any) → separate remaining-change commits → whole-checkout rescan → push (if switches on)   delivery.md#git-delivery
+   push includes a local-only commit (other contributor / unknown origin) → skip entire push, report (9.2.3)
 → settle workers, release own claim                                 session.md#notebook-ownership
 → chat: "→ Updated: A-NNN | <notebook>" receipt (inline-reply off)
 ```
@@ -55,6 +57,8 @@ For a headless site block during a web journey, inspect the result and stop the 
 At routine checkpoints, compare remaining outcomes with the original inputs and accepted decisions, then continue authorized work. A local blocker pauses only dependent work. When an owner stop/checkpoint, missing access or authority, or exhausted host budget requires a pause, record remaining outcomes, reason and next safe action. Apply `references/planning.md#definition-of-done` across rounds, including required verification, delivery and settled operations.
 
 Question closeout (9.1.11; before that, awaiting an answer kept the round and claim open): finish independent authorized work → save pending scope/gate, question links and resume action in Current/tracker → Reply + next Ask + STATUS → settle workers → release own claim. On the next answer or activation: claim the receiving Ask → recover pending questions through Current/tracker → read each original `- ans:` field plus later resolutions → record the resolution in this round → resume only answered authorized work; if still waiting, close and release again. A `gate-tracker` approval pause uses the same path, with task/delivery still awaiting approval (`planning.md#planning-modes-and-gates`). Empty fields, defaults, silence and bare activation approve nothing. Failure paths: foreign/malformed claim blocks immediately; late conflict retries 60/120/180 s; blocked delivery saves recovery in Current/tracker and still releases the claim when processes are settled.
+
+**Long-running work (9.2.3).** Phase passes acceptance checks, required review and approvals → Reply (accepted result, remaining checks; for continuing operations last verified activity/time, live status and recovery links, next checkpoint) + next Ask + STATUS in one write → settle task-owned operations and reconcile delivery → rebind own verified claim to the receiving Ask → continue the next authorized phase in the same session, original authorizing Ask still linked from Current/tracker. A worker or changing output still needed for acceptance keeps the round open; a phase Reply triggers no task completion or Git delivery. Before yielding, refresh the handoff from live observations; blocked closeout keeps the claim and records the blocker (`references/delivery.md#long-running-work`).
 
 **Protected delivery (9.1.19).** For each local or remote action, resolve the destination ref and old tip → read committed policy → prepare and check the integrated candidate off the protected ref → assess risk. Changes to applicable protection count as high risk. For high risk, record explicit owner approval for the exact action, destination, old tip, candidate and governing policy. Low/mid risk follows ordinary delivery. Immediately before advancing, recheck identity, proof and approval and atomically require the expected tip. A changed tip, candidate, destination or policy invalidates approval. For a new ref, establish destination policy explicitly and require ref absence (`references/planning.md#protected-branch-approval`).
 
@@ -116,6 +120,23 @@ During settings discovery, the host validates `auto-format` and `pretty-print` w
 With `pretty-print` enabled, stage the editable draft (only the new Reply for a notebook) → run `node scripts/format_report.js -- PATH.md` → inspect the diff for meaning, nesting and exact content → insert or deliver. Preserve the draft and format manually if the tool is unavailable, fails or changes meaning (`references/writing.md#markdown-formatting`).
 
 After saving a complete disposition and Reply link, verify the original note and mark its initials once on an owned editable source. Carry pending marks in Current/tracker for reconciliation on resume. Leave partial or ambiguous notes open (`references/session.md#inline-comment-intake`).
+
+## 4e. `full-explore` repository walkthrough (9.2.3)
+
+Trigger: explicit unquoted `full-explore` or its active recovery. Source: `references/full-explore.md`. Prompt-defined, documentation-only; on record it runs inside the owned round of flow 2 (kept in Current/tracker until finished), off record it keeps its worklist in context.
+
+```
+load full-explore.md before setup/dispatch; skip release lookup, agf init, AGENTS adoption, shell setup   SKILL.md preamble
+→ 1. inventory: revision, entry points, stores/effects → writers/readers, journeys with stable IDs   docs/map.md
+→ 2. one overview following a representative object                                          docs/README.md or existing index
+→ 3. trace one journey at a time (codewalk advisor, read-only); batch reconcile, save next batch in recovery record
+→ 4. one interactive lesson, a chapter per major journey (eli5.md guidance; hardest chapter piloted first)
+→ 5. smallest regression check per journey; run existing checks only in approved disposable isolation
+→ 6. product-docs advisor gap review → link/anchor/offline-browser checks → new journey? back to 3
+→ chat handoff: absolute local entry path, first interaction, coverage counts, limits (even with inline-reply off)
+```
+
+Output goes under `docs/`, or a verified private location under the current Ask's artifacts when `docs/` auto-publishes or its visibility is uncertain. No commits, pushes, product edits, external workers or publishing; these limits override automatic setup and Git delivery. Interruption: report the stopping point; off record, continue with `nolog: full-explore`.
 
 ## 5. `agf looper status`
 
